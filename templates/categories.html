@@ -1,8 +1,9 @@
-
 {% extends 'base.html' %}
+
 {% block content %}
 
 <section class="category-section" id="categories">
+
     <div class="category-heading">
         <div>
             <span class="eyebrow">EZEL FORUM</span>
@@ -13,15 +14,15 @@
 
     <div class="category-grid">
 
-        <a class="category-card accounts-card" href="/?category=Hesaplar">
+        <a class="category-card accounts-card" href="{{ url_for('index', category='Hesaplar') }}">
             <div class="category-icon">◈</div>
             <span class="category-number">01 / TOPLULUK</span>
             <h3>Hesaplar</h3>
-            <p>Güvenli ve izinli paylaşımları keşfet.</p>
+            <p>İzinli ve güvenli paylaşımları keşfet.</p>
             <span class="category-arrow">↗</span>
         </a>
 
-        <a class="category-card questions-card" href="/?category=Sorular">
+        <a class="category-card questions-card" href="{{ url_for('index', category='Sorular') }}">
             <div class="category-icon">?</div>
             <span class="category-number">02 / YARDIM</span>
             <h3>Sorular</h3>
@@ -29,7 +30,7 @@
             <span class="category-arrow">↗</span>
         </a>
 
-        <a class="category-card trade-card" href="/?category=Alım%20Satımlar">
+        <a class="category-card trade-card" href="{{ url_for('index', category='Alım Satımlar') }}">
             <div class="category-icon">⇄</div>
             <span class="category-number">03 / İLANLAR</span>
             <h3>Alım Satımlar</h3>
@@ -37,7 +38,7 @@
             <span class="category-arrow">↗</span>
         </a>
 
-        <a class="category-card info-card" href="/?category=Bilgilendirme">
+        <a class="category-card info-card" href="{{ url_for('index', category='Bilgilendirme') }}">
             <div class="category-icon">▤</div>
             <span class="category-number">04 / DUYURULAR</span>
             <h3>Bilgilendirme</h3>
@@ -45,7 +46,7 @@
             <span class="category-arrow">↗</span>
         </a>
 
-        <a class="category-card premium-card" href="/premium">
+        <a class="category-card premium-card" href="{{ url_for('premium') }}">
             <div class="category-icon">✦</div>
             <span class="category-number">05 / ÖZEL ÜYELİK</span>
             <h3>Premium Alma</h3>
@@ -54,6 +55,7 @@
         </a>
 
     </div>
+
 </section>
 
 {% endblock %}
