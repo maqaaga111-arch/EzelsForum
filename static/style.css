@@ -683,3 +683,46 @@ footer {
     text-align: center;
     max-width: 450px;
 }
+
+/* EZEL FORUM TAM SAYFA ANIME ARKA PLANI */
+
+html {
+    min-height: 100%;
+}
+
+body {
+    background-color: #080510 !important;
+    background-image:
+        linear-gradient(
+            rgba(5, 2, 12, 0.72),
+            rgba(5, 2, 12, 0.82)
+        ),
+        url("/static/ezel-hero-banner.png") !important;
+    background-position: center center;
+    background-size: cover;
+    background-repeat: no-repeat;
+    background-attachment: fixed;
+}
+
+/* Sayfa panelleri yarı saydam olsun */
+.home-posts,
+.post-card,
+.card,
+form,
+.profile-card {
+    background-color: rgba(12, 7, 22, 0.84);
+    backdrop-filter: blur(8px);
+}
+
+/* Üst kapak */
+.hero {
+    background-color: rgba(8, 4, 16, 0.35);
+}
+
+/* Mobil görünüm */
+@media (max-width: 768px) {
+    body {
+        background-attachment: scroll;
+        background-position: center top;
+    }
+}
