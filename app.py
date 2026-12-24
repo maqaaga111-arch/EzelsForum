@@ -1,4 +1,3 @@
-
 import os
 import secrets
 import uuid
@@ -71,6 +70,22 @@ class Post(db.Model):
     attachment = db.Column(db.String(255))
     created_at = db.Column(db.DateTime, default=datetime.utcnow)
     author = db.relationship('User')
+
+    @property
+    def user(self):
+        return self.author
+
+    @property
+    def is_premium(self):
+        return self.premium
+
+    @property
+    def likes(self):
+        return Like.query.filter_by(post_id=self.id).all()
+
+    @property
+    def comments(self):
+        return Comment.query.filter_by(post_id=self.id).all()
 
     @property
     def like_count(self):
@@ -160,7 +175,8 @@ def ensure_db():
 
 
 def current_user():
-    return db.session.get(User, session.get('uid')) if session.get('uid') else None
+    uid = session.get('uid')
+    return db.session.get(User, uid) if uid else None
 
 
 @app.context_processor
@@ -218,7 +234,10 @@ def active_required(fn):
 
 
 def allowed_file(name):
-    return '.' in name and name.rsplit('.', 1)[1].lower() in ALLOWED
+    return (
+        '.' in name and
+        name.rsplit('.', 1)[1].lower() in ALLOWED
+    )
 
 
 def is_liked(post):
@@ -231,7 +250,7 @@ def is_liked(post):
 app.jinja_env.globals['is_liked'] = is_liked
 
 
-# ANA SAYFA VE KATEGORİLER
+# ANA SAYFA
 
 @app.route('/')
 def index():
@@ -265,7 +284,7 @@ def index():
     )
 
 
-# KAYIT VE GİRİŞ
+# KAYIT
 
 @app.route('/register', methods=['GET', 'POST'])
 def register():
@@ -296,6 +315,8 @@ def register():
     return render_template('auth.html', mode='register')
 
 
+# GİRİŞ
+
 @app.route('/login', methods=['GET', 'POST'])
 def login():
     if request.method == 'POST':
@@ -320,7 +341,7 @@ def logout():
     return redirect(url_for('index'))
 
 
-# YENİ GÖNDERİ
+# GÖNDERİ OLUŞTURMA
 
 @app.route('/post/new', methods=['GET', 'POST'])
 @login_required
@@ -338,28 +359,39 @@ def new_post():
         body = request.form.get('body', '').strip()
         category = request.form.get('category', 'Hesaplar').strip()
 
+        if not title or not body:
+            flash('Başlık ve açıklama gerekli.', 'error')
+            return redirect(url_for('new_post'))
+
+        if len(title) > 120:
+            flash('Başlık en fazla 120 karakter olabilir.', 'error')
+            return redirect(url_for('new_post'))
+
         if category not in CATEGORIES:
             flash('Geçersiz kategori seçildi.', 'error')
             return redirect(url_for('new_post'))
 
-        if not title or not body:
-            flash('Başlık ve açıklama gerekli.', 'error')
+        file = request.files.get('attachment')
+        saved = None
 
-        else:
-            file = request.files.get('attachment')
-            saved = None
+        if file and file.filename:
+            if not allowed_file(file.filename):
+                flash('Bu dosya türüne izin verilmiyor.', 'error')
+                return redirect(url_for('new_post'))
 
-            if file and file.filename:
-                if not allowed_file(file.filename):
-                    flash('Bu dosya türüne izin verilmiyor.', 'error')
-                    return redirect(url_for('new_post'))
+            saved = uuid.uuid4().hex + '_' + secure_filename(file.filename)
 
-                saved = uuid.uuid4().hex + '_' + secure_filename(file.filename)
+            try:
                 file.save(os.path.join(app.config['UPLOAD_FOLDER'], saved))
+            except Exception:
+                app.logger.exception('Dosya kaydedilemedi')
+                flash('Dosya yüklenirken hata oluştu.', 'error')
+                return redirect(url_for('new_post'))
 
+        try:
             p = Post(
                 user_id=u.id,
-                title=title[:120],
+                title=title,
                 body=body,
                 category=category,
                 premium=premium,
@@ -371,6 +403,12 @@ def new_post():
 
             flash('Gönderin yayınlandı.', 'success')
             return redirect(url_for('index'))
+
+        except Exception:
+            db.session.rollback()
+            app.logger.exception('Gönderi kaydedilemedi')
+            flash('Gönderi kaydedilirken hata oluştu.', 'error')
+            return redirect(url_for('new_post'))
 
     return render_template('new_post.html', categories=CATEGORIES)
 
@@ -386,15 +424,21 @@ def post_detail(pid):
     ):
         abort(403)
 
+    comments = Comment.query.filter_by(
+        post_id=pid
+    ).order_by(Comment.created_at.asc()).all()
+
+    likes = Like.query.filter_by(post_id=pid).count()
+
     return render_template(
         'post.html',
         post=p,
-        comments=Comment.query.filter_by(
-            post_id=pid
-        ).order_by(Comment.created_at.asc()).all(),
-        likes=Like.query.filter_by(post_id=pid).count()
+        comments=comments,
+        likes=likes
     )
 
+
+# BEĞENİ
 
 @app.route('/post/<int:pid>/like', methods=['POST'])
 @login_required
@@ -406,21 +450,29 @@ def like(pid):
         abort(403)
 
     old = Like.query.filter_by(
-        user_id=current_user().id, post_id=pid
+        user_id=current_user().id,
+        post_id=pid
     ).first()
 
     if old:
         db.session.delete(old)
     else:
-        db.session.add(Like(user_id=current_user().id, post_id=pid))
-        db.session.add(Notice(
-            user_id=p.user_id,
-            message=f'{current_user().username} gönderini beğendi.'
+        db.session.add(Like(
+            user_id=current_user().id,
+            post_id=pid
         ))
+
+        if p.user_id != current_user().id:
+            db.session.add(Notice(
+                user_id=p.user_id,
+                message=f'{current_user().username} gönderini beğendi.'
+            ))
 
     db.session.commit()
     return redirect(request.referrer or url_for('index'))
 
+
+# YORUM
 
 @app.route('/post/<int:pid>/comment', methods=['POST'])
 @login_required
@@ -439,20 +491,32 @@ def comment(pid):
             post_id=pid,
             body=body[:700]
         ))
-        db.session.add(Notice(
-            user_id=p.user_id,
-            message=f'{current_user().username} gönderine yorum yaptı.'
-        ))
+
+        if p.user_id != current_user().id:
+            db.session.add(Notice(
+                user_id=p.user_id,
+                message=f'{current_user().username} gönderine yorum yaptı.'
+            ))
+
         db.session.commit()
 
     return redirect(url_for('post_detail', pid=pid))
 
 
+# KAYDET
+
 @app.route('/post/<int:pid>/save', methods=['POST'])
 @login_required
+@active_required
 def save_post(pid):
+    p = Post.query.get_or_404(pid)
+
+    if p.premium and not current_user().is_premium:
+        abort(403)
+
     old = Bookmark.query.filter_by(
-        user_id=current_user().id, post_id=pid
+        user_id=current_user().id,
+        post_id=pid
     ).first()
 
     if old:
@@ -467,14 +531,20 @@ def save_post(pid):
     return redirect(request.referrer or url_for('index'))
 
 
+# ŞİKÂYET
+
 @app.route('/post/<int:pid>/report', methods=['POST'])
 @login_required
+@active_required
 def report(pid):
+    Post.query.get_or_404(pid)
+
     db.session.add(Report(
         reporter_id=current_user().id,
         post_id=pid,
         reason=request.form.get('reason', 'Uygunsuz içerik')[:250]
     ))
+
     db.session.commit()
     flash('Şikâyetin yönetime iletildi.', 'success')
     return redirect(request.referrer or url_for('index'))
@@ -485,9 +555,14 @@ def report(pid):
 @app.route('/profile/<username>')
 def profile(username):
     u = User.query.filter_by(username=username).first_or_404()
-    posts = Post.query.filter_by(
-        user_id=u.id
-    ).order_by(Post.created_at.desc()).all()
+
+    viewer = current_user()
+    posts_query = Post.query.filter_by(user_id=u.id)
+
+    if not (viewer and viewer.is_premium):
+        posts_query = posts_query.filter_by(premium=False)
+
+    posts = posts_query.order_by(Post.created_at.desc()).all()
 
     return render_template(
         'profile.html',
@@ -524,25 +599,36 @@ def edit_profile():
     return render_template('edit_profile.html')
 
 
+# TAKİP
+
 @app.route('/follow/<int:uid>', methods=['POST'])
 @login_required
 @active_required
 def follow(uid):
-    if uid != current_user().id and not Follow.query.filter_by(
-        follower_id=current_user().id,
-        followed_id=uid
-    ).first():
-        db.session.add(Follow(
+    target = User.query.get_or_404(uid)
+
+    if uid != current_user().id:
+        old = Follow.query.filter_by(
             follower_id=current_user().id,
             followed_id=uid
-        ))
-        db.session.add(Notice(
-            user_id=uid,
-            message=f'{current_user().username} seni takip etmeye başladı.'
-        ))
+        ).first()
+
+        if old:
+            db.session.delete(old)
+        else:
+            db.session.add(Follow(
+                follower_id=current_user().id,
+                followed_id=uid
+            ))
+
+            db.session.add(Notice(
+                user_id=uid,
+                message=f'{current_user().username} seni takip etmeye başladı.'
+            ))
+
         db.session.commit()
 
-    return redirect(request.referrer or url_for('index'))
+    return redirect(request.referrer or url_for('profile', username=target.username))
 
 
 # BİLDİRİMLER
@@ -590,10 +676,8 @@ def share():
 
             db.session.add(offer)
             db.session.commit()
-            flash(
-                'Gönüllü paylaşım ilanı eklendi. Şifre ve kod paylaşma.',
-                'success'
-            )
+
+            flash('Gönüllü paylaşım ilanı eklendi.', 'success')
             return redirect(url_for('share'))
 
     offers = ShareOffer.query.filter_by(
@@ -662,57 +746,4 @@ def admin_user(uid):
 @login_required
 @admin_required
 def resolve_report(rid):
-    r = Report.query.get_or_404(rid)
-    r.resolved = True
-    db.session.commit()
-    return redirect(url_for('admin'))
-
-
-@app.route('/admin/offer/<int:oid>', methods=['POST'])
-@login_required
-@admin_required
-def toggle_offer(oid):
-    o = ShareOffer.query.get_or_404(oid)
-    o.active = not o.active
-    db.session.commit()
-    return redirect(url_for('admin'))
-
-
-# DOSYA VE HATA SAYFALARI
-
-@app.route('/uploads/<name>')
-def uploaded(name):
-    return send_from_directory(
-        app.config['UPLOAD_FOLDER'],
-        name,
-        as_attachment=True
-    )
-
-
-@app.errorhandler(403)
-def forbidden(e):
-    return render_template(
-        'error.html',
-        message='Bu içeriğe erişim yetkin yok.'
-    ), 403
-
-
-@app.errorhandler(413)
-def too_large(e):
-    return render_template(
-        'error.html',
-        message='Dosya en fazla 8 MB olabilir.'
-    ), 413
-
-
-if __name__ == '__main__':
-    app.run(
-        host='0.0.0.0',
-        port=int(os.environ.get('PORT', 5000)),
-        debug=False
-    )
-    
-@app.route('/categories')
-def categories():
-    return render_template('categories.html', categories=CATEGORIES)
-    
+    r = Report.qu
