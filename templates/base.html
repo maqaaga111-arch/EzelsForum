@@ -20,37 +20,16 @@
             EZEL<span>FORUM</span>
         </a>
 
-        <nav class="top-nav">
-            <a href="/">Ana Sayfa</a>
-            <a href="/share">Gönüllü Paylaşım</a>
-            <a href="/premium">Premium</a>
-
+        <div class="header-right">
             {% if me %}
-
-                <a href="{{ url_for('profile', username=me.username) }}">
-                    Profilim
+                <a href="{{ url_for('profile', username=me.username) }}" class="header-profile">
+                    ◉ {{ me.username }}
                 </a>
-
-                <a href="/notifications">
-                    Bildirimler
-                    {% if notice_count %}
-                        <span class="notification-count">{{ notice_count }}</span>
-                    {% endif %}
-                </a>
-
-                {% if me.is_admin %}
-                    <a href="/admin">Yönetim</a>
-                {% endif %}
-
-                <a href="/logout">Çıkış</a>
-
             {% else %}
-
-                <a href="/login">Giriş</a>
-                <a class="nav-register" href="/register">Kayıt ol</a>
-
+                <a href="/login" class="header-login">Giriş yap</a>
+                <a href="/register" class="header-register">Kayıt ol</a>
             {% endif %}
-        </nav>
+        </div>
 
     </div>
 </header>
@@ -72,7 +51,7 @@
 <footer class="site-footer">
     <div class="footer-logo">EZEL<span>FORUM</span></div>
     <p>Topluluk, paylaşım ve yardımlaşma.</p>
-    <small>© 2026 EZEL FORUM · Tüm hakları saklıdır.</small>
+    <small>© 2026 EZEL FORUM</small>
 </footer>
 
 {% if me %}
@@ -84,7 +63,7 @@
         <small>Ana Sayfa</small>
     </a>
 
-    <a href="/#categories">
+    <a href="/categories">
         <span>▦</span>
         <small>Kategoriler</small>
     </a>
@@ -95,7 +74,7 @@
 
     <a href="/notifications">
         <span>♧</span>
-        <small>Bildirimler</small>
+        <small>Bildirimler{% if notice_count %} ({{ notice_count }}){% endif %}</small>
     </a>
 
     <a href="{{ url_for('profile', username=me.username) }}">
