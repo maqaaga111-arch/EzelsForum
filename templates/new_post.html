@@ -1,1 +1,64 @@
-{% extends 'base.html' %}{% block content %}<div class="form-card wide"><h1>Yeni gönderi</h1><form method="post" enctype="multipart/form-data"><label>Başlık</label><input name="title" maxlength="120" required><label>Açıklama</label><textarea name="body" rows="7" required></textarea><label>Kategori</label><select name="category">{% for c in ['Genel','Duyuru','Teknoloji','Oyun','Yardımlaşma'] %}<option>{{c}}</option>{% endfor %}</select><label>Dosya ekle (PNG, JPG, WEBP, GIF, PDF, TXT · en fazla 8 MB)</label><input type="file" name="attachment"><label class="check"><input type="checkbox" name="premium"> Premium gönderi (yalnızca Premium üyeler görür)</label>{% if not me.is_premium %}<p class="muted">Premium gönderi oluşturmak için Premium üyelik gerekir.</p>{% endif %}<button class="btn">Yayınla</button></form></div>{% endblock %}
+
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="form-card wide">
+    <span class="eyebrow">EZEL FORUM</span>
+    <h1>Yeni gönderi oluştur</h1>
+    <p class="muted">Fikrini paylaş, topluluğa katıl.</p>
+
+    <form method="post" enctype="multipart/form-data">
+
+        <label>Gönderi başlığı</label>
+        <input
+            name="title"
+            maxlength="120"
+            placeholder="Gönderine bir başlık ver..."
+            required
+        >
+
+        <label>Açıklama</label>
+        <textarea
+            name="body"
+            rows="7"
+            placeholder="Neler paylaşmak istiyorsun?"
+            required
+        ></textarea>
+
+        <label>Kategori seç</label>
+        <select name="category" required>
+            {% for c in categories %}
+            <option value="{{ c }}">{{ c }}</option>
+            {% endfor %}
+        </select>
+
+        <label>Dosya veya görsel ekle</label>
+        <input
+            type="file"
+            name="attachment"
+            accept=".png,.jpg,.jpeg,.webp,.gif,.pdf,.txt"
+        >
+        <p class="muted">PNG, JPG, WEBP, GIF, PDF veya TXT · En fazla 8 MB</p>
+
+        <div class="premium-option">
+            <label class="check">
+                <input type="checkbox" name="premium">
+                Premium gönderi oluştur
+            </label>
+
+            {% if not me.is_premium %}
+            <p class="muted">
+                Premium gönderi oluşturmak için Premium üyelik gerekir.
+            </p>
+            {% else %}
+            <p class="muted">
+                Bu gönderiyi yalnızca Premium üyeler görebilir.
+            </p>
+            {% endif %}
+        </div>
+
+        <button class="btn" type="submit">＋ Gönderiyi yayınla</button>
+
+    </form>
+</div>
+{% endblock %}
