@@ -1,1 +1,111 @@
-<!doctype html><html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>EZEL FORUM</title><link rel="stylesheet" href="{{url_for('static',filename='style.css')}}"></head><body><header><a class="logo" href="/">EZEL<span>FORUM</span></a><nav><a href="/">Ana Sayfa</a><a href="/share">Gönüllü Paylaşım</a><a href="/premium">Premium</a>{% if me %}<a href="{{url_for('profile',username=me.username)}}">Profil</a><a href="/notifications">Bildirimler{% if notice_count %} ({{notice_count}}){% endif %}</a>{% if me.is_admin %}<a href="/admin">Yönetim</a>{% endif %}<a href="/logout">Çıkış</a>{% else %}<a href="/login">Giriş</a><a href="/register">Kayıt</a>{% endif %}</nav></header><main>{% with messages=get_flashed_messages(with_categories=true) %}{% for c,m in messages %}<div class="flash {{c}}">{{m}}</div>{% endfor %}{% endwith %}{% block content %}{% endblock %}</main><footer>EZEL FORUM · Topluluk, paylaşım ve yardımlaşma</footer>{% if me %}<div class="bottom"><a href="/">⌂<small>Ana Sayfa</small></a><a href="/?category=Genel">▦<small>Kategoriler</small></a><a class="plus" href="/post/new">＋</a><a href="/notifications">♧<small>Bildirim</small></a><a href="{{url_for('profile',username=me.username)}}">◉<small>Profil</small></a></div>{% endif %}</body></html>
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#090711">
+
+    <title>EZEL FORUM</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+
+<header class="site-header">
+    <div class="header-inner">
+
+        <a class="logo" href="/">
+            EZEL<span>FORUM</span>
+        </a>
+
+        <nav class="top-nav">
+            <a href="/">Ana Sayfa</a>
+            <a href="/share">Gönüllü Paylaşım</a>
+            <a href="/premium">Premium</a>
+
+            {% if me %}
+
+                <a href="{{ url_for('profile', username=me.username) }}">
+                    Profilim
+                </a>
+
+                <a href="/notifications">
+                    Bildirimler
+                    {% if notice_count %}
+                        <span class="notification-count">{{ notice_count }}</span>
+                    {% endif %}
+                </a>
+
+                {% if me.is_admin %}
+                    <a href="/admin">Yönetim</a>
+                {% endif %}
+
+                <a href="/logout">Çıkış</a>
+
+            {% else %}
+
+                <a href="/login">Giriş</a>
+                <a class="nav-register" href="/register">Kayıt ol</a>
+
+            {% endif %}
+        </nav>
+
+    </div>
+</header>
+
+<main class="page-container">
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="flash {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    {% block content %}{% endblock %}
+
+</main>
+
+<footer class="site-footer">
+    <div class="footer-logo">EZEL<span>FORUM</span></div>
+    <p>Topluluk, paylaşım ve yardımlaşma.</p>
+    <small>© 2026 EZEL FORUM · Tüm hakları saklıdır.</small>
+</footer>
+
+{% if me %}
+
+<div class="bottom">
+
+    <a href="/">
+        <span>⌂</span>
+        <small>Ana Sayfa</small>
+    </a>
+
+    <a href="/#categories">
+        <span>▦</span>
+        <small>Kategoriler</small>
+    </a>
+
+    <a class="plus" href="/post/new">
+        ＋
+    </a>
+
+    <a href="/notifications">
+        <span>♧</span>
+        <small>Bildirimler</small>
+    </a>
+
+    <a href="{{ url_for('profile', username=me.username) }}">
+        <span>◉</span>
+        <small>Profil</small>
+    </a>
+
+</div>
+
+{% endif %}
+
+</body>
+</html>
