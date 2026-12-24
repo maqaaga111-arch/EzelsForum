@@ -2,109 +2,314 @@
 {% extends 'base.html' %}
 {% block content %}
 
-<section class="hero">
-    <div class="hero-content">
-        <span class="eyebrow">✦ EZEL FORUM TOPLULUĞU</span>
-        <h1>Fikrini paylaş.<br><span>İzini bırak.</span></h1>
-        <p>Yeni insanlarla tanış, sorularını sor ve topluluğun bir parçası ol.</p>
-        {% if me %}
-        <a class="btn" href="/post/new">＋ Gönderi oluştur</a>
-        {% else %}
-        <a class="btn" href="/register">Topluluğa katıl →</a>
-        {% endif %}
-    </div>
-    <div class="hero-glow"></div>
-    <div class="hero-symbol">E</div>
-</section>
+<style>
+.home-wrap {
+    color: #fff;
+    padding-bottom: 35px;
+}
+.hero-anime {
+    min-height: 390px;
+    border: 1px solid #7722c9;
+    border-radius: 22px;
+    overflow: hidden;
+    position: relative;
+    display: flex;
+    align-items: center;
+    background:
+      linear-gradient(90deg, rgba(5,3,12,.12), rgba(5,3,12,.88)),
+      url("{{ url_for('static', filename='ezel-hero.png') }}") center/cover;
+    box-shadow: 0 0 28px #7b19bd30;
+}
+.hero-content {
+    position: relative;
+    z-index: 2;
+    max-width: 480px;
+    padding: 30px;
+    margin-left: auto;
+}
+.hero-content .small-title {
+    color: #c77aff;
+    letter-spacing: 4px;
+    font-size: 12px;
+    font-weight: 800;
+}
+.hero-content h1 {
+    font-size: clamp(38px, 7vw, 65px);
+    line-height: .98;
+    margin: 12px 0;
+    font-weight: 900;
+    text-shadow: 0 0 20px #9d37ff;
+}
+.hero-content h1 span {
+    color: #a52bff;
+}
+.hero-content p {
+    color: #ddd1ed;
+    line-height: 1.7;
+}
+.hero-buttons {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-top: 22px;
+}
+.hero-btn {
+    display: inline-block;
+    padding: 12px 19px;
+    border-radius: 10px;
+    background: #8b19dc;
+    color: white;
+    text-decoration: none;
+    font-weight: 800;
+    box-shadow: 0 0 18px #941bdf55;
+}
+.hero-btn.secondary {
+    background: #171020;
+    border: 1px solid #8d35c7;
+}
+.home-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin: 30px 2px 15px;
+}
+.home-heading h2 {
+    margin: 0;
+    font-size: 22px;
+}
+.home-heading a {
+    color: #c15cff;
+    text-decoration: none;
+}
+.post-list {
+    border: 1px solid #582080;
+    background: #0b0812;
+    border-radius: 17px;
+    overflow: hidden;
+}
+.home-post {
+    padding: 17px;
+    border-bottom: 1px solid #302039;
+}
+.home-post:last-child {
+    border-bottom: 0;
+}
+.post-top {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    align-items: center;
+}
+.post-user {
+    color: #bd69ff;
+    text-decoration: none;
+    font-weight: 700;
+}
+.post-date {
+    color: #92849f;
+    font-size: 12px;
+}
+.post-title {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+    text-decoration: none;
+    display: block;
+    margin: 10px 0 6px;
+}
+.post-body {
+    color: #bdb2c8;
+    line-height: 1.6;
+    font-size: 14px;
+}
+.post-meta {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 12px;
+    font-size: 13px;
+}
+.post-meta a {
+    color: #c46aff;
+    text-decoration: none;
+}
+.post-category {
+    background: #351052;
+    color: #d9a7ff;
+    border: 1px solid #7133a0;
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 11px;
+}
+.premium-tag {
+    background: #7a20bd;
+    color: white;
+    padding: 4px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+}
+.home-cards {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 15px;
+    margin-top: 22px;
+}
+.home-card {
+    min-height: 145px;
+    padding: 20px;
+    border: 1px solid #68249b;
+    border-radius: 16px;
+    background: linear-gradient(135deg,#1b0d2a,#090710);
+}
+.home-card h3 {
+    margin: 0 0 8px;
+    color: #d69aff;
+}
+.home-card p {
+    color: #c5b8d1;
+    font-size: 13px;
+    line-height: 1.6;
+}
+.home-card a {
+    display: inline-block;
+    color: white;
+    background: #7618bd;
+    border-radius: 8px;
+    padding: 9px 13px;
+    text-decoration: none;
+    font-size: 13px;
+}
+.empty-posts {
+    padding: 35px 15px;
+    text-align: center;
+    color: #bba9ca;
+}
+@media(max-width:650px) {
+    .hero-anime {
+        min-height: 390px;
+        background-position: 34% center;
+    }
+    .hero-anime:before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(0deg,#080510 3%,transparent 90%);
+    }
+    .hero-content {
+        margin: 120px 0 0;
+        padding: 22px;
+    }
+    .home-cards {
+        grid-template-columns: 1fr;
+    }
+    .post-top {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+}
+</style>
 
-<section class="category-section" id="categories">
-    <div class="category-heading">
-        <div>
-            <span class="eyebrow">KEŞFET</span>
-            <h2>Topluluk kategorileri</h2>
-            <p>İlgini çeken alana göz at.</p>
+<div class="home-wrap">
+
+    <section class="hero-anime">
+        <div class="hero-content">
+            <div class="small-title">TOPLULUĞUN YENİ MERKEZİ</div>
+            <h1>EZEL<br><span>FORUM</span></h1>
+            <p>
+                Fikrini paylaş, yeni insanlarla tanış.
+                Büyük bir topluluğun parçası ol.
+            </p>
+            <div class="hero-buttons">
+                {% if me %}
+                    <a class="hero-btn" href="{{ url_for('new_post') }}">Gönderi Oluştur →</a>
+                {% else %}
+                    <a class="hero-btn" href="{{ url_for('register') }}">Hemen Katıl →</a>
+                    <a class="hero-btn secondary" href="{{ url_for('login') }}">Giriş Yap</a>
+                {% endif %}
+            </div>
         </div>
-        <span class="category-count">05 KATEGORİ</span>
+    </section>
+
+    <div class="home-heading">
+        <h2>🔥 Yeni Gönderiler</h2>
+        <a href="{{ url_for('new_post') }}">+ Gönderi oluştur</a>
     </div>
 
-    <div class="category-grid">
+    <section class="post-list">
+        {% for p in posts %}
+        <article class="home-post">
+            <div class="post-top">
+                <a class="post-user"
+                   href="{{ url_for('profile', username=p.author.username) }}">
+                    {{ p.author.username }}
+                </a>
+                <span class="post-date">
+                    {{ p.created_at.strftime('%d.%m.%Y %H:%M') }}
+                </span>
+            </div>
 
-        <a class="category-card accounts-card" href="/?category=Hesaplar">
-            <div class="category-icon">◈</div>
-            <span class="category-number">01 / TOPLULUK</span>
-            <h3>Hesaplar</h3>
-            <p>Hesaplarla ilgili güvenli ve izinli paylaşımları keşfet.</p>
-            <span class="category-arrow">↗</span>
-        </a>
+            <a class="post-title"
+               href="{{ url_for('post_detail', post_id=p.id) }}">
+                {{ p.title }}
+            </a>
 
-        <a class="category-card questions-card" href="/?category=Sorular">
-            <div class="category-icon">?</div>
-            <span class="category-number">02 / YARDIM</span>
-            <h3>Sorular</h3>
-            <p>Merak ettiklerini sor, cevapları birlikte bulalım.</p>
-            <span class="category-arrow">↗</span>
-        </a>
+            <div class="post-body">
+                {{ p.body|truncate(180) }}
+            </div>
 
-        <a class="category-card trade-card" href="/?category=Alım%20Satımlar">
-            <div class="category-icon">⇄</div>
-            <span class="category-number">03 / İLANLAR</span>
-            <h3>Alım Satımlar</h3>
-            <p>İlanları ve topluluk içindeki alışveriş paylaşımlarını incele.</p>
-            <span class="category-arrow">↗</span>
-        </a>
+            <div class="post-meta">
+                <span class="post-category">{{ p.category }}</span>
 
-        <a class="category-card info-card" href="/?category=Bilgilendirme">
-            <div class="category-icon">▤</div>
-            <span class="category-number">04 / DUYURULAR</span>
-            <h3>Bilgilendirme</h3>
-            <p>Önemli duyurular ve güncel bilgilere göz at.</p>
-            <span class="category-arrow">↗</span>
-        </a>
+                {% if p.premium %}
+                    <span class="premium-tag">PREMIUM</span>
+                {% endif %}
 
-        <a class="category-card premium-card" href="/premium">
-            <div class="category-icon">✦</div>
-            <span class="category-number">05 / ÖZEL ÜYELİK</span>
-            <h3>Premium Alma</h3>
-            <p>Premium üyeliği keşfet ve özel topluluk özelliklerine katıl.</p>
-            <span class="category-arrow">↗</span>
-        </a>
+                <span>❤️ {{ p.like_count }}</span>
 
-    </div>
-</section>
+                <a href="{{ url_for('post_detail', post_id=p.id) }}">
+                    💬 Yorumlar
+                </a>
 
-<form class="search" method="get">
-    <input name="q" placeholder="Gönderilerde ara..." value="{{request.args.get('q','')}}">
-    <select name="category">
-        <option value="">Tüm kategoriler</option>
-        {% for c in categories %}
-        <option value="{{c}}" {% if request.args.get('category') == c %}selected{% endif %}>{{c}}</option>
+                <a href="{{ url_for('like', post_id=p.id) }}">
+                    Beğen
+                </a>
+
+                <a href="{{ url_for('save_post', post_id=p.id) }}">
+                    Kaydet
+                </a>
+            </div>
+        </article>
+        {% else %}
+        <div class="empty-posts">
+            <h3>Henüz gönderi yok.</h3>
+            <p>İlk gönderiyi sen oluştur!</p>
+            <a class="hero-btn" href="{{ url_for('new_post') }}">
+                Gönderi Oluştur
+            </a>
+        </div>
         {% endfor %}
-    </select>
-    <button>Ara</button>
-</form>
+    </section>
 
-<div class="section-head">
-    <h2>Son gönderiler</h2>
-    <span>YENİDEN ESKİYE</span>
+    <section class="home-cards">
+        <div class="home-card">
+            <h3>👑 Premium Üyelik</h3>
+            <p>Özel ayrıcalıklar ve Premium topluluğuna erişim.</p>
+            <a href="/premium">Premium'u İncele →</a>
+        </div>
+
+        <div class="home-card">
+            <h3>💜 Topluluğa Katıl</h3>
+            <p>EZEL FORUM ailesinin bir parçası ol.</p>
+            {% if me %}
+                <a href="{{ url_for('categories') }}">Kategorileri Gör →</a>
+            {% else %}
+                <a href="{{ url_for('register') }}">Kayıt Ol →</a>
+            {% endif %}
+        </div>
+    </section>
+
 </div>
-
-{% for p in posts %}
-<article class="post">
-    <div class="post-meta">
-        <a href="{{url_for('profile',username=p.author.username)}}">@{{p.author.username}}</a>
-        <span>{{p.category}} · {{p.created_at.strftime('%d.%m.%Y %H:%M')}}</span>
-        {% if p.premium %}<b class="premium-tag">PREMIUM</b>{% endif %}
-    </div>
-    <h3><a href="{{url_for('post_detail',pid=p.id)}}">{{p.title}}</a></h3>
-    <p>{{p.body[:260]}}{{'…' if p.body|length>260 else ''}}</p>
-    <div class="actions">
-        <form method="post" action="{{url_for('like',pid=p.id)}}"><button>♡ {{p.like_count}} Beğen</button></form>
-        <a href="{{url_for('post_detail',pid=p.id)}}">Yorumlar</a>
-        <form method="post" action="{{url_for('save_post',pid=p.id)}}"><button>☆ Kaydet</button></form>
-    </div>
-</article>
-{% else %}
-<div class="empty">Henüz gönderi yok. İlk gönderiyi sen oluştur!</div>
-{% endfor %}
 
 {% endblock %}
