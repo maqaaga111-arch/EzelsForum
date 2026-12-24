@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<div class="form-card"><h1>Profili düzenle</h1><form method="post" enctype="multipart/form-data"><label>Biyografi</label><textarea name="bio" maxlength="280">{{me.bio}}</textarea><label>Profil fotoğrafı</label><input type="file" name="avatar" accept="image/*"><button class="btn">Kaydet</button></form></div>{% endblock %}

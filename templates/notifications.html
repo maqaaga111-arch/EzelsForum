@@ -1,0 +1,1 @@
+{% extends 'base.html' %}{% block content %}<h1>Bildirimler</h1>{% for n in items %}<article class="post">{{n.message}} <span class="muted">{{n.created_at.strftime('%d.%m.%Y %H:%M')}}</span></article>{% else %}<p class="muted">Bildirim yok.</p>{% endfor %}{% endblock %}
