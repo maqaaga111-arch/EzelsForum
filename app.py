@@ -711,3 +711,8 @@ if __name__ == '__main__':
         port=int(os.environ.get('PORT', 5000)),
         debug=False
     )
+    
+@app.route('/categories')
+def categories():
+    return render_template('categories.html', categories=CATEGORIES)
+    
