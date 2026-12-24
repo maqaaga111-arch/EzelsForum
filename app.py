@@ -1,3 +1,4 @@
+
 import os
 import secrets
 import uuid
@@ -284,6 +285,16 @@ def index():
     )
 
 
+# KATEGORİLER
+
+@app.route('/categories')
+def categories():
+    return render_template(
+        'categories.html',
+        categories=CATEGORIES
+    )
+
+
 # KAYIT
 
 @app.route('/register', methods=['GET', 'POST'])
@@ -411,7 +422,6 @@ def new_post():
             return redirect(url_for('new_post'))
 
     return render_template('new_post.html', categories=CATEGORIES)
-
 
 # GÖNDERİ DETAYI
 
@@ -628,7 +638,10 @@ def follow(uid):
 
         db.session.commit()
 
-    return redirect(request.referrer or url_for('profile', username=target.username))
+    return redirect(
+        request.referrer or
+        url_for('profile', username=target.username)
+    )
 
 
 # BİLDİRİMLER
@@ -664,7 +677,6 @@ def share():
 
         if not request.form.get('consent'):
             flash('Paylaşım sahibinin izni onaylanmalı.', 'error')
-
         else:
             offer = ShareOffer(
                 user_id=current_user().id,
@@ -736,14 +748,108 @@ def admin_user(uid):
         u.banned_reason = None
 
     elif action == 'rank':
-        u.title = request.form.get('title', 'Yeni Üye')[:40]
+        new_title = request.form.get('title', 'Yeni Üye')[:40]
+        u.title = new_title
 
     db.session.commit()
     return redirect(url_for('admin'))
 
 
+# ŞİKÂYET ÇÖZÜMLEME
+
 @app.route('/admin/report/<int:rid>', methods=['POST'])
 @login_required
 @admin_required
 def resolve_report(rid):
-    r = Report.qu
+    r = Report.query.get_or_404(rid)
+    r.resolved = True
+    db.session.commit()
+    flash('Şikâyet çözümlendi.', 'success')
+    return redirect(url_for('admin'))
+
+
+# GÖNÜLLÜ PAYLAŞIMI AÇ / KAPAT
+
+@app.route('/admin/offer/<int:oid>', methods=['POST'])
+@login_required
+@admin_required
+def admin_offer(oid):
+    offer = ShareOffer.query.get_or_404(oid)
+    offer.active = not offer.active
+    db.session.commit()
+    return redirect(url_for('admin'))
+
+
+# GÖNDERİ SİLME
+
+@app.route('/admin/post/<int:pid>/delete', methods=['POST'])
+@login_required
+@admin_required
+def admin_delete_post(pid):
+    p = Post.query.get_or_404(pid)
+
+    Like.query.filter_by(post_id=pid).delete()
+    Comment.query.filter_by(post_id=pid).delete()
+    Bookmark.query.filter_by(post_id=pid).delete()
+    Report.query.filter_by(post_id=pid).delete()
+
+    if p.attachment:
+        path = os.path.join(
+            app.config['UPLOAD_FOLDER'],
+            p.attachment
+        )
+        if os.path.isfile(path):
+            os.remove(path)
+
+    db.session.delete(p)
+    db.session.commit()
+
+    flash('Gönderi silindi.', 'success')
+    return redirect(url_for('admin'))
+
+
+# YÜKLENEN DOSYALAR
+
+@app.route('/uploads/<filename>')
+@login_required
+def uploaded_file(filename):
+    return send_from_directory(
+        app.config['UPLOAD_FOLDER'],
+        filename
+    )
+
+
+# HATA SAYFALARI
+
+@app.errorhandler(403)
+def forbidden(error):
+    return render_template(
+        'error.html',
+        message='Bu sayfaya erişim iznin yok.'
+    ), 403
+
+
+@app.errorhandler(404)
+def not_found(error):
+    return render_template(
+        'error.html',
+        message='Aradığın sayfa bulunamadı.'
+    ), 404
+
+
+@app.errorhandler(413)
+def too_large(error):
+    return render_template(
+        'error.html',
+        message='Dosya boyutu 8 MB sınırını aşıyor.'
+    ), 413
+
+
+# UYGULAMAYI BAŞLAT
+
+if __name__ == '__main__':
+    app.run(
+        host='0.0.0.0',
+        port=int(os.environ.get('PORT', 5000)),
+        debug=False
+    )
