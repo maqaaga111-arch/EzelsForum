@@ -1,1 +1,110 @@
-{% extends 'base.html' %}{% block content %}<section class="hero"><p class="eyebrow">TOPLULUĞUN YENİ MERKEZİ</p><h1>Fikrini paylaş.<br><span>Topluluğa katıl.</span></h1><p>EZEL FORUM'a hoş geldin.</p>{% if me %}<a class="btn" href="/post/new">＋ Gönderi oluştur</a>{% else %}<a class="btn" href="/register">Hemen katıl</a>{% endif %}</section><form class="search" method="get"><input name="q" placeholder="Gönderilerde ara..." value="{{request.args.get('q','')}}"><select name="category"><option value="">Tüm kategoriler</option>{% for c in categories %}<option>{{c}}</option>{% endfor %}</select><button>Ara</button></form><div class="section-head"><h2>Son gönderiler</h2><span>YENİDEN ESKİYE</span></div>{% for p in posts %}<article class="post"><div class="post-meta"><a href="{{url_for('profile',username=p.author.username)}}">@{{p.author.username}}</a><span>{{p.category}} · {{p.created_at.strftime('%d.%m.%Y %H:%M')}}</span>{% if p.premium %}<b class="premium-tag">PREMIUM</b>{% endif %}</div><h3><a href="{{url_for('post_detail',pid=p.id)}}">{{p.title}}</a></h3><p>{{p.body[:260]}}{{'…' if p.body|length>260 else ''}}</p><div class="actions"><form method="post" action="{{url_for('like',pid=p.id)}}"><button>♡ {{p.like_count}} Beğen</button></form><a href="{{url_for('post_detail',pid=p.id)}}">Yorumlar</a><form method="post" action="{{url_for('save_post',pid=p.id)}}"><button>☆ Kaydet</button></form></div></article>{% else %}<div class="empty">Henüz gönderi yok. İlk gönderiyi sen oluştur!</div>{% endfor %}{% endblock %}
+
+{% extends 'base.html' %}
+{% block content %}
+
+<section class="hero">
+    <div class="hero-content">
+        <span class="eyebrow">✦ EZEL FORUM TOPLULUĞU</span>
+        <h1>Fikrini paylaş.<br><span>İzini bırak.</span></h1>
+        <p>Yeni insanlarla tanış, sorularını sor ve topluluğun bir parçası ol.</p>
+        {% if me %}
+        <a class="btn" href="/post/new">＋ Gönderi oluştur</a>
+        {% else %}
+        <a class="btn" href="/register">Topluluğa katıl →</a>
+        {% endif %}
+    </div>
+    <div class="hero-glow"></div>
+    <div class="hero-symbol">E</div>
+</section>
+
+<section class="category-section">
+    <div class="category-heading">
+        <div>
+            <span class="eyebrow">KEŞFET</span>
+            <h2>Topluluk kategorileri</h2>
+            <p>İlgini çeken alana göz at.</p>
+        </div>
+        <span class="category-count">05 KATEGORİ</span>
+    </div>
+
+    <div class="category-grid">
+
+        <a class="category-card accounts-card" href="/?category=Hesaplar">
+            <div class="category-icon">◈</div>
+            <span class="category-number">01 / TOPLULUK</span>
+            <h3>Hesaplar</h3>
+            <p>Hesaplarla ilgili güvenli ve izinli paylaşımları keşfet.</p>
+            <span class="category-arrow">↗</span>
+        </a>
+
+        <a class="category-card questions-card" href="/?category=Sorular">
+            <div class="category-icon">?</div>
+            <span class="category-number">02 / YARDIM</span>
+            <h3>Sorular</h3>
+            <p>Merak ettiklerini sor, cevapları birlikte bulalım.</p>
+            <span class="category-arrow">↗</span>
+        </a>
+
+        <a class="category-card trade-card" href="/?category=Alım%20Satımlar">
+            <div class="category-icon">⇄</div>
+            <span class="category-number">03 / İLANLAR</span>
+            <h3>Alım Satımlar</h3>
+            <p>İlanları ve topluluk içindeki alışveriş paylaşımlarını incele.</p>
+            <span class="category-arrow">↗</span>
+        </a>
+
+        <a class="category-card info-card" href="/?category=Bilgilendirme">
+            <div class="category-icon">▤</div>
+            <span class="category-number">04 / DUYURULAR</span>
+            <h3>Bilgilendirme</h3>
+            <p>Önemli duyurular ve güncel bilgilere göz at.</p>
+            <span class="category-arrow">↗</span>
+        </a>
+
+        <a class="category-card premium-card" href="/premium">
+            <div class="category-icon">✦</div>
+            <span class="category-number">05 / ÖZEL ÜYELİK</span>
+            <h3>Premium Alma</h3>
+            <p>Premium üyeliği keşfet ve özel topluluk özelliklerine katıl.</p>
+            <span class="category-arrow">↗</span>
+        </a>
+
+    </div>
+</section>
+
+<form class="search" method="get">
+    <input name="q" placeholder="Gönderilerde ara..." value="{{request.args.get('q','')}}">
+    <select name="category">
+        <option value="">Tüm kategoriler</option>
+        {% for c in categories %}
+        <option value="{{c}}" {% if request.args.get('category') == c %}selected{% endif %}>{{c}}</option>
+        {% endfor %}
+    </select>
+    <button>Ara</button>
+</form>
+
+<div class="section-head">
+    <h2>Son gönderiler</h2>
+    <span>YENİDEN ESKİYE</span>
+</div>
+
+{% for p in posts %}
+<article class="post">
+    <div class="post-meta">
+        <a href="{{url_for('profile',username=p.author.username)}}">@{{p.author.username}}</a>
+        <span>{{p.category}} · {{p.created_at.strftime('%d.%m.%Y %H:%M')}}</span>
+        {% if p.premium %}<b class="premium-tag">PREMIUM</b>{% endif %}
+    </div>
+    <h3><a href="{{url_for('post_detail',pid=p.id)}}">{{p.title}}</a></h3>
+    <p>{{p.body[:260]}}{{'…' if p.body|length>260 else ''}}</p>
+    <div class="actions">
+        <form method="post" action="{{url_for('like',pid=p.id)}}"><button>♡ {{p.like_count}} Beğen</button></form>
+        <a href="{{url_for('post_detail',pid=p.id)}}">Yorumlar</a>
+        <form method="post" action="{{url_for('save_post',pid=p.id)}}"><button>☆ Kaydet</button></form>
+    </div>
+</article>
+{% else %}
+<div class="empty">Henüz gönderi yok. İlk gönderiyi sen oluştur!</div>
+{% endfor %}
+
+{% endblock %}
