@@ -3,311 +3,304 @@
 {% block content %}
 
 <style>
-.home-wrap {
+.home-page {
+    width: 100%;
     color: #fff;
-    padding-bottom: 35px;
 }
-.hero-anime {
-    min-height: 390px;
-    border: 1px solid #7722c9;
-    border-radius: 22px;
-    overflow: hidden;
+
+.hero {
     position: relative;
+    min-height: 430px;
+    overflow: hidden;
+    border: 1px solid #7020a8;
+    border-radius: 20px;
+    background: #090510;
     display: flex;
     align-items: center;
-    background:
-      linear-gradient(90deg, rgba(5,3,12,.12), rgba(5,3,12,.88)),
-      url("{{ url_for('static', filename='ezel-hero.png') }}") center/cover;
-    box-shadow: 0 0 28px #7b19bd30;
+    justify-content: flex-end;
+    padding: 30px;
+    box-shadow: 0 0 25px #8500ff22;
 }
+
+.hero-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+}
+
+.hero-overlay {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+        90deg,
+        rgba(5, 2, 12, .05) 0%,
+        rgba(5, 2, 12, .25) 40%,
+        rgba(5, 2, 12, .92) 100%
+    );
+}
+
 .hero-content {
     position: relative;
     z-index: 2;
-    max-width: 480px;
-    padding: 30px;
-    margin-left: auto;
-}
-.hero-content .small-title {
-    color: #c77aff;
-    letter-spacing: 4px;
-    font-size: 12px;
-    font-weight: 800;
-}
-.hero-content h1 {
-    font-size: clamp(38px, 7vw, 65px);
-    line-height: .98;
-    margin: 12px 0;
-    font-weight: 900;
-    text-shadow: 0 0 20px #9d37ff;
-}
-.hero-content h1 span {
-    color: #a52bff;
-}
-.hero-content p {
-    color: #ddd1ed;
-    line-height: 1.7;
-}
-.hero-buttons {
-    display: flex;
-    gap: 10px;
-    flex-wrap: wrap;
-    margin-top: 22px;
-}
-.hero-btn {
-    display: inline-block;
-    padding: 12px 19px;
-    border-radius: 10px;
-    background: #8b19dc;
-    color: white;
-    text-decoration: none;
-    font-weight: 800;
-    box-shadow: 0 0 18px #941bdf55;
-}
-.hero-btn.secondary {
-    background: #171020;
-    border: 1px solid #8d35c7;
-}
-.home-heading {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin: 30px 2px 15px;
-}
-.home-heading h2 {
-    margin: 0;
-    font-size: 22px;
-}
-.home-heading a {
-    color: #c15cff;
-    text-decoration: none;
-}
-.post-list {
-    border: 1px solid #582080;
-    background: #0b0812;
-    border-radius: 17px;
-    overflow: hidden;
-}
-.home-post {
-    padding: 17px;
-    border-bottom: 1px solid #302039;
-}
-.home-post:last-child {
-    border-bottom: 0;
-}
-.post-top {
-    display: flex;
-    justify-content: space-between;
-    gap: 12px;
-    align-items: center;
-}
-.post-user {
-    color: #bd69ff;
-    text-decoration: none;
-    font-weight: 700;
-}
-.post-date {
-    color: #92849f;
-    font-size: 12px;
-}
-.post-title {
-    color: #fff;
-    font-size: 17px;
-    font-weight: 800;
-    text-decoration: none;
-    display: block;
-    margin: 10px 0 6px;
-}
-.post-body {
-    color: #bdb2c8;
-    line-height: 1.6;
-    font-size: 14px;
-}
-.post-meta {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 12px;
-    margin-top: 12px;
-    font-size: 13px;
-}
-.post-meta a {
-    color: #c46aff;
-    text-decoration: none;
-}
-.post-category {
-    background: #351052;
-    color: #d9a7ff;
-    border: 1px solid #7133a0;
-    border-radius: 20px;
-    padding: 4px 10px;
-    font-size: 11px;
-}
-.premium-tag {
-    background: #7a20bd;
-    color: white;
-    padding: 4px 9px;
-    border-radius: 20px;
-    font-size: 11px;
-}
-.home-cards {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
-    margin-top: 22px;
-}
-.home-card {
-    min-height: 145px;
-    padding: 20px;
-    border: 1px solid #68249b;
-    border-radius: 16px;
-    background: linear-gradient(135deg,#1b0d2a,#090710);
-}
-.home-card h3 {
-    margin: 0 0 8px;
-    color: #d69aff;
-}
-.home-card p {
-    color: #c5b8d1;
-    font-size: 13px;
-    line-height: 1.6;
-}
-.home-card a {
-    display: inline-block;
-    color: white;
-    background: #7618bd;
-    border-radius: 8px;
-    padding: 9px 13px;
-    text-decoration: none;
-    font-size: 13px;
-}
-.empty-posts {
-    padding: 35px 15px;
+    width: 48%;
     text-align: center;
-    color: #bba9ca;
 }
-@media(max-width:650px) {
-    .hero-anime {
-        min-height: 390px;
-        background-position: 34% center;
+
+.hero-content h1 {
+    font-size: clamp(38px, 6vw, 68px);
+    font-weight: 900;
+    line-height: 1;
+    margin-bottom: 18px;
+    text-shadow: 0 0 20px #9500ff;
+}
+
+.hero-content h1 span {
+    color: #a900ff;
+}
+
+.hero-content p {
+    color: #e2d5f1;
+    font-size: 18px;
+}
+
+.hero-button {
+    display: inline-block;
+    margin-top: 18px;
+    padding: 13px 27px;
+    border-radius: 12px;
+    background: linear-gradient(120deg, #6500c9, #a000ff);
+    color: white;
+    text-decoration: none;
+    font-weight: bold;
+    box-shadow: 0 0 18px #8700ff66;
+}
+
+.hero-button:hover {
+    transform: translateY(-2px);
+}
+
+.home-posts {
+    margin-top: 25px;
+    padding: 20px;
+    border-radius: 18px;
+    border: 1px solid #35164d;
+    background: #0c0912;
+}
+
+.posts-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 18px;
+    gap: 10px;
+}
+
+.posts-heading h2 {
+    margin: 0;
+    font-size: 23px;
+}
+
+.posts-heading span {
+    color: #bd65ff;
+    font-size: 13px;
+}
+
+.post-card {
+    display: block;
+    padding: 17px;
+    margin-bottom: 12px;
+    border-radius: 13px;
+    border: 1px solid #321747;
+    border-left: 4px solid #9200ff;
+    background: #100c18;
+    color: white;
+    text-decoration: none;
+    transition: .2s;
+}
+
+.post-card:hover {
+    border-color: #a000ff;
+    box-shadow: 0 0 15px #8500ff33;
+    transform: translateY(-2px);
+}
+
+.post-author {
+    color: #bd83f5;
+    font-size: 13px;
+    margin-bottom: 8px;
+}
+
+.post-card h3 {
+    margin: 0 0 8px;
+    font-size: 18px;
+}
+
+.post-description {
+    color: #c4b5d5;
+    margin: 0 0 12px;
+    line-height: 1.5;
+}
+
+.post-details {
+    color: #a78cbd;
+    font-size: 12px;
+}
+
+.no-posts {
+    text-align: center;
+    padding: 35px 10px;
+    color: #bba9cc;
+}
+
+.create-post-link {
+    display: inline-block;
+    margin-top: 12px;
+    color: #c084fc;
+    text-decoration: none;
+}
+
+@media(max-width: 650px) {
+    .hero {
+        min-height: 350px;
+        padding: 15px;
+        justify-content: center;
+        align-items: flex-end;
     }
-    .hero-anime:before {
-        content: "";
-        position: absolute;
-        inset: 0;
-        background: linear-gradient(0deg,#080510 3%,transparent 90%);
+
+    .hero-image {
+        object-position: 35% center;
     }
+
+    .hero-overlay {
+        background: linear-gradient(
+            0deg,
+            rgba(5, 2, 12, .96),
+            rgba(5, 2, 12, .05) 100%
+        );
+    }
+
     .hero-content {
-        margin: 120px 0 0;
-        padding: 22px;
+        width: 100%;
+        padding: 15px 8px;
     }
-    .home-cards {
-        grid-template-columns: 1fr;
+
+    .hero-content h1 {
+        font-size: 43px;
     }
-    .post-top {
-        align-items: flex-start;
-        flex-direction: column;
+
+    .hero-content p {
+        font-size: 15px;
+    }
+
+    .home-posts {
+        padding: 13px;
+    }
+
+    .posts-heading h2 {
+        font-size: 19px;
     }
 }
 </style>
 
-<div class="home-wrap">
+<div class="home-page">
 
-    <section class="hero-anime">
+    <!-- ANIME KAPAK ALANI -->
+    <section class="hero">
+
+        <img
+            src="{{ url_for('static', filename='ezel-hero-banner.png') }}"
+            alt="EZEL FORUM Anime"
+            class="hero-image"
+        >
+
+        <div class="hero-overlay"></div>
+
         <div class="hero-content">
-            <div class="small-title">TOPLULUĞUN YENİ MERKEZİ</div>
-            <h1>EZEL<br><span>FORUM</span></h1>
+            <h1>EZEL <span>FORUM</span></h1>
+
             <p>
-                Fikrini paylaş, yeni insanlarla tanış.
-                Büyük bir topluluğun parçası ol.
+                Topluluğa katıl, fikrini paylaş.
+                Yeni insanlarla tanış ve fikirlerini paylaş.
             </p>
-            <div class="hero-buttons">
-                {% if me %}
-                    <a class="hero-btn" href="{{ url_for('new_post') }}">Gönderi Oluştur →</a>
-                {% else %}
-                    <a class="hero-btn" href="{{ url_for('register') }}">Hemen Katıl →</a>
-                    <a class="hero-btn secondary" href="{{ url_for('login') }}">Giriş Yap</a>
-                {% endif %}
-            </div>
+
+            <a href="{{ url_for('new_post') }}" class="hero-button">
+                Hemen Katıl →
+            </a>
         </div>
+
     </section>
 
-    <div class="home-heading">
-        <h2>🔥 Yeni Gönderiler</h2>
-        <a href="{{ url_for('new_post') }}">+ Gönderi oluştur</a>
-    </div>
+    <!-- YENİ GÖNDERİLER -->
+    <section class="home-posts">
 
-    <section class="post-list">
-        {% for p in posts %}
-        <article class="home-post">
-            <div class="post-top">
-                <a class="post-user"
-                   href="{{ url_for('profile', username=p.author.username) }}">
-                    {{ p.author.username }}
+        <div class="posts-heading">
+            <h2>✦ Yeni Gönderiler</h2>
+            <span>EZEL FORUM</span>
+        </div>
+
+        {% if posts %}
+
+            {% for post in posts %}
+
+                <a
+                    href="{{ url_for('post_detail', post_id=post.id) }}"
+                    class="post-card"
+                >
+
+                    <div class="post-author">
+                        {{ post.user.username }}
+                        · {{ post.category }}
+
+                        {% if post.is_premium %}
+                            · <strong style="color:#c084fc;">
+                                PREMIUM
+                            </strong>
+                        {% endif %}
+                    </div>
+
+                    <h3>{{ post.title }}</h3>
+
+                    <p class="post-description">
+                        {{ post.body[:160] }}
+                        {% if post.body|length > 160 %}
+                            ...
+                        {% endif %}
+                    </p>
+
+                    <div class="post-details">
+                        ♥ {{ post.likes|length }}
+                        &nbsp; · &nbsp;
+                        ☁ {{ post.comments|length }} yorum
+
+                        {% if post.created_at %}
+                            &nbsp; · &nbsp;
+                            {{ post.created_at.strftime('%d.%m.%Y %H:%M') }}
+                        {% endif %}
+                    </div>
+
                 </a>
-                <span class="post-date">
-                    {{ p.created_at.strftime('%d.%m.%Y %H:%M') }}
-                </span>
-            </div>
 
-            <a class="post-title"
-               href="{{ url_for('post_detail', post_id=p.id) }}">
-                {{ p.title }}
-            </a>
+            {% endfor %}
 
-            <div class="post-body">
-                {{ p.body|truncate(180) }}
-            </div>
-
-            <div class="post-meta">
-                <span class="post-category">{{ p.category }}</span>
-
-                {% if p.premium %}
-                    <span class="premium-tag">PREMIUM</span>
-                {% endif %}
-
-                <span>❤️ {{ p.like_count }}</span>
-
-                <a href="{{ url_for('post_detail', post_id=p.id) }}">
-                    💬 Yorumlar
-                </a>
-
-                <a href="{{ url_for('like', post_id=p.id) }}">
-                    Beğen
-                </a>
-
-                <a href="{{ url_for('save_post', post_id=p.id) }}">
-                    Kaydet
-                </a>
-            </div>
-        </article>
         {% else %}
-        <div class="empty-posts">
-            <h3>Henüz gönderi yok.</h3>
-            <p>İlk gönderiyi sen oluştur!</p>
-            <a class="hero-btn" href="{{ url_for('new_post') }}">
-                Gönderi Oluştur
-            </a>
-        </div>
-        {% endfor %}
-    </section>
 
-    <section class="home-cards">
-        <div class="home-card">
-            <h3>👑 Premium Üyelik</h3>
-            <p>Özel ayrıcalıklar ve Premium topluluğuna erişim.</p>
-            <a href="/premium">Premium'u İncele →</a>
-        </div>
+            <div class="no-posts">
+                <h3>Henüz gönderi bulunmuyor.</h3>
+                <p>İlk gönderiyi sen oluştur!</p>
 
-        <div class="home-card">
-            <h3>💜 Topluluğa Katıl</h3>
-            <p>EZEL FORUM ailesinin bir parçası ol.</p>
-            {% if me %}
-                <a href="{{ url_for('categories') }}">Kategorileri Gör →</a>
-            {% else %}
-                <a href="{{ url_for('register') }}">Kayıt Ol →</a>
-            {% endif %}
-        </div>
+                <a
+                    href="{{ url_for('new_post') }}"
+                    class="create-post-link"
+                >
+                    + Gönderi Oluştur
+                </a>
+            </div>
+
+        {% endif %}
+
     </section>
 
 </div>
