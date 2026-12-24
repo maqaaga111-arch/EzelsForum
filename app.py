@@ -41,7 +41,7 @@ CATEGORIES = [
 
 RANKS = [
     'Yeni Üye', 'Aktif Üye', 'Kıdemli Üye',
-    'Elite Üye', 'Premium', 'Yönetici', 'Yasaklı Üye'
+    'Elite Üye', 'Premium', 'Owner🗽', 'Yasaklı Üye'
 ]
 
 
@@ -169,7 +169,7 @@ def ensure_db():
                     username=admin_name,
                     password=generate_password_hash(admin_pass),
                     is_admin=True,
-                    title='Yönetici'
+                    title='Owner🗽'
                 )
                 db.session.add(admin)
                 db.session.commit()
